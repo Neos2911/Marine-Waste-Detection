@@ -1,0 +1,34 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node
+node_modules/
+VividCanvas/node_modules/
+VividCanvas/dist/
+VividCanvas/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+
+# Model weights
+*.pt
+*.pth
+yolo11n.pt
+yolo11x.pt
+
+# Build artifacts
+dist/
+build/
+.cache/

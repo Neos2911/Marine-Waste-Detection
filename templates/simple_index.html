@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Waste Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .spinner {
+            border: 4px solid #06b6d4;
+            border-top: 4px solid transparent;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen gradient-bg text-white p-4 md:p-8">
+        <div class="max-w-6xl mx-auto glass-effect rounded-3xl p-6 md:p-8 shadow-2xl">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold mb-2">
+            🗑 Advanced Waste Detection System
+          </h1>
+                <p class="text-blue-200">
+            Real-time AI-powered waste detection and classification
+          </p>
+        </header>
+
+            <div id="status" class="text-center mb-6 text-lg font-semibold text-red-400">
+                Ready to start detection
+        </div>
+
+            <div class="flex flex-col md:flex-row gap-6 mb-8">
+                <div class="flex-1">
+                    <div class="glass-effect rounded-lg overflow-hidden">
+                        <div class="border-b border-white/20 p-6">
+                            <h3 class="text-xl font-semibold mb-2">Live Feed</h3>
+                            <p class="text-blue-200 text-sm">Real-time waste detection visualization</p>
+                        </div>
+                        <div class="relative bg-black aspect-video flex items-center justify-center">
+                            <div id="video-container">
+                                <div id="loading-state" class="flex flex-col items-center justify-center p-8 hidden">
+                                    <div class="spinner mb-4"></div>
+                      <p>Initializing camera feed...</p>
+                    </div>
+                                <img id="live-feed" 
+                                     class="w-full h-full object-contain hidden" 
+                                     alt="Live waste detection feed" />
+                                <div id="placeholder-state" class="flex flex-col items-center justify-center p-8 text-blue-200">
+                                    <div class="text-5xl mb-4">📷</div>
+                      <p>Camera feed will appear here when detection is active</p>
+                    </div>
+                            </div>
+                        </div>
+                </div>
+          </div>
+
+                <div class="md:w-1/3 flex flex-col gap-6">
+                    <div class="glass-effect rounded-lg">
+                        <div class="border-b border-white/20 p-6">
+                            <h3 class="text-xl font-semibold mb-2">Controls</h3>
+                            <p class="text-blue-200 text-sm">Manage detection process</p>
+                        </div>
+                        <div class="p-6 flex flex-col gap-4">
+                            <button id="start-btn" 
+                                    class="bg-cyan-500 hover:bg-cyan-600 disabled:bg-gray-500 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                                Start Detection
+                            </button>
+                            <button id="stop-btn" 
+                                    class="bg-red-600 hover:bg-red-700 disabled:bg-gray-500 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:opacity-50"
+                                    disabled>
+                  Stop Detection
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-effect rounded-lg">
+                        <div class="border-b border-white/20 p-6">
+                            <h3 class="text-xl font-semibold mb-2">Detection Stats</h3>
+                            <p class="text-blue-200 text-sm">Current performance metrics</p>
+                        </div>
+                        <div class="p-6 space-y-6">
+                <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-blue-200">Processing Speed</span>
+                                    <span class="font-bold" id="fps-display">0 FPS</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div id="fps-progress" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+                
+                <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-blue-200">Objects Detected</span>
+                                    <span class="font-bold" id="detections-display">0</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div id="detections-progress" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+                
+                            <div class="grid grid-cols-2 gap-4 pt-2">
+                                <div class="text-center p-3 bg-white/10 rounded-lg">
+                                    <div class="text-2xl font-bold" id="waste-count">0</div>
+                                    <div class="text-sm text-blue-200">Waste Items</div>
+                                </div>
+                                <div class="text-center p-3 bg-white/10 rounded-lg">
+                                    <div class="text-2xl font-bold" id="fps-count">0</div>
+                                    <div<｜tool▁call▁begin｜>text-sm text-blue-200">FPS</div>
+                                </div>
+                  </div>
+                  </div>
+                </div>
+          </div>
+        </div>
+
+            <div class="glass-effect rounded-lg">
+                <div class="border-b border-white/20 p-6">
+                    <h3 class="text-xl font-semibold mb-2">System Information</h3>
+                    <p class="text-blue-200 text-sm">Debug and status messages</p>
+                </div>
+                <div class="p-6">
+                    <div class="bg-black/20 rounded-lg p-4 font-mono text-sm h-32 overflow-y-auto">
+                        <div id="debug-info">Ready...</div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-8 text-center text-blue-200 text-sm">
+          <p>Advanced Waste Detection System v1.0 • Powered by AI</p>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+        class WasteDetectionDashboard {
+            constructor() {
+                this.isRunning = false;
+                this.fps = 0;
+                this.detections = 0;
+                this.isLoading = false;
+                this.frameInterval = null;
+                this.frameCount = 0;
+                
+                this.initializeEventListeners();
+                this.updateDebugInfo('Component initialized, ready to start detection');
+            }
+
+            initializeEventListeners() {
+                document.getElementById('start-btn').addEventListener('click', () => this.startDetection());
+                document.getElementById('stop-btn').addEventListener('click', () => this.stopDetection());
+            }
+
+            async startDetection() {
+                this.isLoading = true;
+                this.updateStatus('Starting detection...');
+                this.updateDebugInfo('Starting detection...');
+                
+                try {
+                    // Make API call to start detection
+                    const response = await fetch('/start_detection');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.isRunning = true;
+                        this.isLoading = false;
+                        this.updateStatus('Detection running - Live feed active');
+                        this.updateDebugInfo('Detection started successfully');
+                        this.startFrameUpdates();
+                        this.updateUI();
+                    } else {
+                        throw new Error(data.message || 'Failed to start detection');
+                    }
+                } catch (error) {
+                    this.updateStatus('Error starting detection');
+                    this.isLoading = false;
+                    this.updateDebugInfo('Error: ' + error.message);
+                    this.updateUI();
+                }
+            }
+
+            async stopDetection() {
+                this.isRunning = false;
+                if (this.frameInterval) {
+                    clearInterval(this.frameInterval);
+                    this.frameInterval = null;
+                }
+                
+                this.updateStatus('Stopping detection...');
+                this.updateDebugInfo('Stopping detection...');
+                
+                try {
+                    // Make API call to stop detection
+                    const response = await fetch('/stop_detection');
+                    const data = await response.json();
+                    
+                    this.updateStatus('Detection stopped');
+                    this.fps = 0;
+                    this.detections = 0;
+                    this.updateDebugInfo('Detection stopped successfully');
+                    this.updateUI();
+                } catch (error) {
+                    this.updateDebugInfo('Error stopping detection: ' + error.message);
+                }
+            }
+
+            startFrameUpdates() {
+                this.frameCount = 0;
+                
+                if (this.frameInterval) {
+                    clearInterval(this.frameInterval);
+                }
+                
+                this.frameInterval = setInterval(async () => {
+                    if (!this.isRunning) return;
+                    
+                    this.frameCount++;
+                    this.updateDebugInfo(`Processing frame ${this.frameCount}...`);
+                    
+                    try {
+                        // Get frame from server
+                        const response = await fetch('/get_frame');
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            // Update live feed image
+                            document.getElementById('live-feed').src = 'data:image/jpeg;base64,' + data.frame;
+                            
+                            // Update stats
+                            this.fps = data.fps;
+                            this.detections = data.detections;
+                            
+                            this.updateDebugInfo(`Frame ${this.frameCount}: ${data.detections} detections, ${data.fps} FPS`);
+                        } else {
+                            this.updateDebugInfo(`Frame ${this.frameCount}: ${data.message}`);
+                        }
+                        
+                        this.updateStats();
+                    } catch (error) {
+                        this.updateDebugInfo(`Frame ${this.frameCount}: Error - ${error.message}`);
+                    }
+                }, 1000); // Update every second
+            }
+
+            updateStatus(message) {
+                const statusEl = document.getElementById('status');
+                statusEl.textContent = message;
+                
+                if (this.isRunning) {
+                    statusEl.className = 'text-center mb-6 text-lg font-semibold text-green-400';
+                } else if (this.isLoading) {
+                    statusEl.className = 'text-center mb-6 text-lg font-semibold text-yellow-400';
+                } else {
+                    statusEl.className = 'text-center mb-6 text-lg font-semibold text-red-400';
+                }
+            }
+
+            updateDebugInfo(message) {
+                const debugEl = document.getElementById('debug-info');
+                debugEl.textContent = message;
+                debugEl.scrollTop = debugEl.scrollHeight;
+            }
+
+            updateStats() {
+                document.getElementById('fps-display').textContent = `${this.fps} FPS`;
+                document.getElementById('detections-display').textContent = this.detections;
+                document.getElementById('waste-count').textContent = this.detections;
+                document.getElementById('fps-count').textContent = this.fps;
+                
+                // Update progress bars
+                document.getElementById('fps-progress').style.width = `${Math.min(this.fps * 3, 100)}%`;
+                document.getElementById('detections-progress').style.width = `${Math.min(this.detections * 20, 100)}%`;
+            }
+
+            updateUI() {
+                const startBtn = document.getElementById('start-btn');
+                const stopBtn = document.getElementById('stop-btn');
+                const loadingState = document.getElementById('loading-state');
+                const liveFeed = document.getElementById('live-feed');
+                const placeholderState = document.getElementById('placeholder-state');
+                
+                // Update buttons
+                if (this.isLoading) {
+                    startBtn.textContent = 'Starting...';
+                    startBtn.disabled = true;
+                    stopBtn.disabled = true;
+                } else if (this.isRunning) {
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                } else {
+                    startBtn.textContent = 'Start Detection';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+                
+                // Update video display
+                if (this.isLoading) {
+                    loadingState.classList.remove('hidden');
+                    liveFeed.classList.add('hidden');
+                    placeholderState.classList.add('hidden');
+                } else if (this.isRunning) {
+                    loadingState.classList.add('hidden');
+                    liveFeed.classList.remove('hidden');
+                    placeholderState.classList.add('hidden');
+                } else {
+                    loadingState.classList.add('hidden');
+                    liveFeed.classList.add('hidden');
+                    placeholderState.classList.remove('hidden');
+                }
+                
+                // Update stats
+                this.updateStats();
+            }
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new WasteDetectionDashboard();
+        });
+    </script>
+</body>
+</html>
